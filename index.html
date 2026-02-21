@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To My Moon & Stars | Pratiksha</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --moon-gold: #fdf498;
+            --deep-space: #0b0d17;
+            --star-white: #ffffff;
+            --accent-pink: #ff4d6d;
+        }
+
+        * { box-sizing: border-box; }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            font-family: 'Georgia', serif;
+            background-color: var(--deep-space);
+            color: #ffffff;
+            scroll-behavior: smooth;
+            overflow: hidden;
+        }
+
+        /* Starry Background */
+        .stars {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            z-index: -1;
+        }
+
+        /* Persistent Moon */
+        .moon {
+            position: fixed; top: 30px; right: 40px;
+            font-size: 2.5rem; text-shadow: 0 0 20px var(--moon-gold);
+            z-index: 100; animation: glow 3s ease-in-out infinite;
+        }
+
+        @keyframes glow { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; text-shadow: 0 0 35px var(--moon-gold); } }
+
+        .scroll-container {
+            height: 100vh; overflow-y: scroll; scroll-snap-type: y mandatory;
+        }
+
+        section {
+            height: 100vh; width: 100%;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 40px; scroll-snap-align: start;
+            position: relative; text-align: center;
+        }
+
+        .polaroid {
+            background: white; padding: 10px 10px 40px 10px;
+            box-shadow: 0 0 30px rgba(255,255,255,0.1);
+            max-width: 260px; border-radius: 2px;
+            transform: rotate(-2deg); margin-bottom: 30px;
+        }
+        .polaroid img { width: 100%; filter: grayscale(20%); }
+
+        .typewriter-text {
+            max-width: 650px; font-size: 1.3rem; line-height: 1.8;
+            color: #e0e0e0; min-height: 120px;
+            text-shadow: 1px 1px 5px rgba(0,0,0,0.5);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 40px; border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            max-width: 550px; width: 90%;
+        }
+
+        input {
+            padding: 12px; border-radius: 25px; border: 1px solid var(--moon-gold);
+            background: transparent; color: white; text-align: center;
+            font-size: 1.1rem; width: 80%; outline: none; margin: 20px 0;
+        }
+
+        .btn {
+            background: var(--moon-gold); color: var(--deep-space);
+            border: none; padding: 15px 40px; border-radius: 50px;
+            font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .btn:hover { transform: scale(1.05); box-shadow: 0 0 20px var(--moon-gold); }
+
+        .scroll-hint { position: absolute; bottom: 30px; opacity: 0.6; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+    <div class="moon">🌙</div>
+    
+    <audio id="birthdaySong" loop><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg"></audio>
+
+    <div class="scroll-container" id="mainScroll">
+        
+        <section id="page1">
+            <div class="polaroid"><img src="https://i.ibb.co/gZ6jbwpD/IMG-20260215-123203-568.jpg"></div>
+            <div id="text1" class="typewriter-text"></div>
+            <div class="scroll-hint">Scroll down under the stars ▾</div>
+        </section>
+
+        <section id="page2">
+            <div id="text2" class="typewriter-text"></div>
+            <div class="scroll-hint">Keep going, beautiful... ▾</div>
+        </section>
+
+        <section id="page3">
+            <div class="card">
+                <div id="text3" class="typewriter-text"></div>
+            </div>
+            <div class="scroll-hint">The final secret is here ▾</div>
+        </section>
+
+        <section id="page4">
+            <div class="card">
+                <h2 id="finalTitle" style="color: var(--moon-gold);">The Moon's Secret</h2>
+                <div id="lockSection">
+                    <p>To reveal my heart, enter our magic date:</p>
+                    <input type="text" id="secretCode" placeholder="MM/DD/YYYY">
+                    <br>
+                    <button class="btn" onclick="checkCode()">Unlock ❤</button>
+                </div>
+                <div id="text4" class="typewriter-text" style="display:none; color: var(--moon-gold); font-weight: bold;"></div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const content = {
+            text1: "Hey, Birthday Girl! I asked the moon to help me wish you a happy birthday tonight...",
+            text2: "Pratiksha, sometimes I wonder how I got so lucky. Looking at this photo, I see my whole world. Your laugh is my favorite song. You make ordinary moments magic. Every letter I write here is a heartbeat for you. Happy Birthday, my home.",
+            text3: "You're not getting older, you're just becoming a 'Limited Edition' version of gorgeous. Seriously, stop blushing! It's making the stars jealous of your glow. 😉✨",
+            text4: "SURPRISE! ❤️ As much as I love this digital sky I built for you, I can't give you your real gifts through a screen. So, when are we meeting? I have something special waiting for you IRL. I can't wait to see that smile in person!"
+        };
+
+        function typeWriter(text, elementId, speed = 50) {
+            let i = 0;
+            const element = document.getElementById(elementId);
+            if (element.getAttribute('data-typed') === 'true') return;
+            element.innerHTML = "";
+            element.setAttribute('data-typed', 'true');
+            
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.id;
+                    if (id === "page1") typeWriter(content.text1, "text1");
+                    if (id === "page2") typeWriter(content.text2, "text2");
+                    if (id === "page3") typeWriter(content.text3, "text3");
+                }
+            });
+        }, { threshold: 0.6 });
+
+        document.querySelectorAll('section').forEach(section => observer.observe(section));
+
+        function checkCode() {
+            const input = document.getElementById('secretCode').value.replace(/\//g, ""); 
+            if(input === "02222010") {
+                document.getElementById('lockSection').style.display = 'none';
+                document.getElementById('text4').style.display = 'block';
+                document.getElementById('birthdaySong').play();
+                
+                // Confetti Burst
+                var duration = 5 * 1000;
+                var animationEnd = Date.now() + duration;
+                var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+                var interval = setInterval(function() {
+                    var timeLeft = animationEnd - Date.now();
+                    if (timeLeft <= 0) return clearInterval(interval);
+                    var particleCount = 50 * (timeLeft / duration);
+                    confetti({...defaults, particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 }});
+                }, 250);
+
+                typeWriter(content.text4, "text4", 40);
+            } else {
+                alert("That's not the magic date! Try again, my moon. ❤️");
+            }
+        }
+    </script>
+</body>
+</html>
